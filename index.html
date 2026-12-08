@@ -303,6 +303,17 @@
         }
         .lang-icon-btn:hover { color: var(--text-primary); transform: scale(1.1); }
 
+        /* Style for the new refresh icon */
+        .refresh-icon {
+            width: 22px;
+            height: 22px;
+            filter: invert(1);
+            transition: filter 0.2s ease;
+        }
+        body.light-mode .refresh-icon {
+            filter: none;
+        }
+
         /* Custom switch */
         .mode-switch-wrapper {
             display: flex;
@@ -380,9 +391,9 @@
         .color-popup {
             display: none;
             position: absolute;
-            bottom: 45px;
+            bottom: 40px;
             left: 50%;
-            transform: translateX(30px);
+            transform: translateX(-50%);
             background: #222;
             border-radius: 6px;
             padding: 10px;
@@ -496,7 +507,27 @@
                 
                 <button class="icon-btn" id="langBtn" onclick="toggleLang()" style="font-size: 1.4rem;">🌐</button>
                 
-                <button class="icon-btn" onclick="toggleColors()">🎨</button>
+                <button class="icon-btn" onclick="manualRefresh()" title="Refresh Data">
+                    <img class="refresh-icon" src="https://cdn-icons-png.flaticon.com/128/17105/17105743.png" alt="Refresh">
+                </button>
+
+                <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+                    <button class="icon-btn" onclick="toggleColors()">🎨</button>
+                    <div class="color-popup" id="color-menu">
+                        <div class="color-dot" data-name="Pink" style="background:#581c33" data-accent="pink" onclick="setAccent('pink')"></div>
+                        <div class="color-dot" data-name="Purple" style="background:#2e1a47" data-accent="purple" onclick="setAccent('purple')"></div>
+                        <div class="color-dot" data-name="Red" style="background:#3d0e0e" data-accent="red" onclick="setAccent('red')"></div>
+                        <div class="color-dot" data-name="Orange" style="background:#42210b" data-accent="orange" onclick="setAccent('orange')"></div>
+                        <div class="color-dot" data-name="Yellow" style="background:#85751f" data-accent="yellow" onclick="setAccent('yellow')"></div>
+                        <div class="color-dot" data-name="Green" style="background:#13381e" data-accent="green" onclick="setAccent('green')"></div>
+                        <div class="color-dot" data-name="Cyan" style="background:#0e333d" data-accent="cyan" onclick="setAccent('cyan')"></div>
+                        <div class="color-dot" data-name="Blue" style="background:#111e3d" data-accent="blue" onclick="setAccent('blue')"></div>
+                        <div class="color-dot" data-name="Brown" style="background:#3d2b1e" data-accent="brown" onclick="setAccent('brown')"></div>
+                        <div class="color-dot" data-name="Grey" style="background:#595959" data-accent="grey" onclick="setAccent('grey')"></div>
+                        <div class="color-dot" data-name="Black" style="background:#000" data-accent="black" onclick="setAccent('black')"></div>
+                        <div class="color-dot" data-name="Magenta" style="background:#d94f8c" data-accent="magenta" onclick="setAccent('magenta')"></div>
+                    </div>
+                </div>
 
                 <div class="mode-switch-wrapper">
                     <label class="custom-switch">
@@ -506,21 +537,6 @@
                         </div>
                         <div class="slider-knob"></div>
                     </label>
-                </div>
-
-                <div class="color-popup" id="color-menu">
-                    <div class="color-dot" data-name="Pink" style="background:#581c33" data-accent="pink" onclick="setAccent('pink')"></div>
-                    <div class="color-dot" data-name="Purple" style="background:#2e1a47" data-accent="purple" onclick="setAccent('purple')"></div>
-                    <div class="color-dot" data-name="Red" style="background:#3d0e0e" data-accent="red" onclick="setAccent('red')"></div>
-                    <div class="color-dot" data-name="Orange" style="background:#42210b" data-accent="orange" onclick="setAccent('orange')"></div>
-                    <div class="color-dot" data-name="Yellow" style="background:#85751f" data-accent="yellow" onclick="setAccent('yellow')"></div>
-                    <div class="color-dot" data-name="Green" style="background:#13381e" data-accent="green" onclick="setAccent('green')"></div>
-                    <div class="color-dot" data-name="Cyan" style="background:#0e333d" data-accent="cyan" onclick="setAccent('cyan')"></div>
-                    <div class="color-dot" data-name="Blue" style="background:#111e3d" data-accent="blue" onclick="setAccent('blue')"></div>
-                    <div class="color-dot" data-name="Brown" style="background:#3d2b1e" data-accent="brown" onclick="setAccent('brown')"></div>
-                    <div class="color-dot" data-name="Grey" style="background:#595959" data-accent="grey" onclick="setAccent('grey')"></div>
-                    <div class="color-dot" data-name="Black" style="background:#000" data-accent="black" onclick="setAccent('black')"></div>
-                    <div class="color-dot" data-name="Magenta" style="background:#d94f8c" data-accent="magenta" onclick="setAccent('magenta')"></div>
                 </div>
             </div>
         </div>
@@ -971,6 +987,11 @@
             } else {
                 state.sound = false; btn.innerText = "🔇"; btn.style.opacity = "0.5"; audio.pause();
             }
+        }
+
+        function manualRefresh() {
+            document.getElementById('date-display').innerText = TEXT[state.lang].loading;
+            fetchData();
         }
 
         function toggleColors() { const m = document.getElementById('color-menu'); m.style.display = m.style.display === 'grid' ? 'none' : 'grid'; }
