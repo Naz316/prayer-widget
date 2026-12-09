@@ -104,7 +104,7 @@
             border: 1px solid var(--border-card);
             border-radius: 12px;
             width: 100%;
-            max-width: 600px;
+            max-width: 100%; /* Changed from 600px to 100% for full width */
             min-height: 340px; 
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             display: flex;
@@ -190,7 +190,7 @@
             direction: rtl;
         }
 
-        /* --- NEW: WRAPPER FOR SCROLL ARROWS --- */
+        /* --- WRAPPER FOR SCROLL ARROWS --- */
         .prayer-bar-wrapper {
             position: relative;
             display: flex;
@@ -210,7 +210,7 @@
         }
         .prayer-bar::-webkit-scrollbar { display: none; }
 
-        /* --- NEW: SCROLL ARROWS --- */
+        /* --- SCROLL ARROWS --- */
         .scroll-arrow {
             position: absolute;
             top: 50%;
@@ -525,7 +525,7 @@
             <div id="date-display">Loading...</div>
         </div>
 
-        <!-- NEW WRAPPER FOR SCROLL ARROWS -->
+        <!-- WRAPPER FOR SCROLL ARROWS -->
         <div class="prayer-bar-wrapper">
             <button class="scroll-arrow left" id="scroll-left" onclick="scrollPrayers(-1)">❮</button>
             <div class="prayer-bar" id="prayers-container"></div>
@@ -976,7 +976,6 @@
                 `;
                 container.appendChild(div);
             });
-            // NEW: Check overflow after rendering
             setTimeout(checkOverflow, 100);
         }
 
@@ -1060,7 +1059,7 @@
             updateLoc();
         }
 
-        // --- NEW: SCROLL ARROW LOGIC ---
+        // --- SCROLL ARROW LOGIC ---
         function checkOverflow() {
             const container = document.getElementById('prayers-container');
             const leftArrow = document.getElementById('scroll-left');
@@ -1073,9 +1072,7 @@
                 leftArrow.style.display = 'flex';
                 rightArrow.style.display = 'flex';
                 
-                // Show/hide based on scroll position
                 leftArrow.classList.toggle('visible', container.scrollLeft > 0);
-                // -1 for rounding issues
                 rightArrow.classList.toggle('visible', container.scrollLeft < (container.scrollWidth - container.clientWidth - 1));
             } else {
                 leftArrow.style.display = 'none';
@@ -1093,7 +1090,6 @@
         // --- INIT ---
         window.onload = () => {
             try {
-                // Populate country dropdown dynamically from COUNTRY_DATA keys
                 const countrySelect = document.getElementById('input-country');
                 countrySelect.innerHTML = '';
                 Object.keys(COUNTRY_DATA).sort().forEach(country => {
@@ -1137,7 +1133,6 @@
                     toggle.addEventListener('change', (e) => setMode(e.target.checked ? 'dark' : 'light'));
                 }
 
-                // NEW: Attach scroll listeners for arrows
                 window.addEventListener('resize', checkOverflow);
                 document.getElementById('prayers-container').addEventListener('scroll', checkOverflow);
 
