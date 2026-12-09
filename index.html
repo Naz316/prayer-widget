@@ -190,6 +190,14 @@
             direction: rtl;
         }
 
+        /* --- NEW: WRAPPER FOR SCROLL ARROWS --- */
+        .prayer-bar-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
         .prayer-bar {
             display: flex;
             overflow-x: auto;
@@ -197,8 +205,41 @@
             scrollbar-width: none;
             direction: ltr;
             height: 100px; 
+            flex: 1;
+            scroll-behavior: smooth;
         }
         .prayer-bar::-webkit-scrollbar { display: none; }
+
+        /* --- NEW: SCROLL ARROWS --- */
+        .scroll-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s, background 0.2s;
+            pointer-events: none;
+        }
+        .scroll-arrow.left { left: 4px; }
+        .scroll-arrow.right { right: 4px; }
+        .scroll-arrow.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .scroll-arrow:hover { background: rgba(0,0,0,0.8); }
+        body.light-mode .scroll-arrow { background: rgba(0,0,0,0.2); color: #222; }
+        body.light-mode .scroll-arrow:hover { background: rgba(0,0,0,0.4); }
 
         .prayer-item {
             flex: 1;
@@ -270,7 +311,6 @@
             height: 35px; 
         }
 
-        /* All icon buttons (sound, language, palette) have same style */
         .icon-btn {
             background: none !important;
             border: none !important;
@@ -288,7 +328,6 @@
         }
         .icon-btn:hover { color: var(--text-primary); transform: scale(1.1); }
 
-        /* Ensure language button has no extra background or border */
         .lang-icon-btn {
             background: none !important;
             border: none !important;
@@ -303,7 +342,6 @@
         }
         .lang-icon-btn:hover { color: var(--text-primary); transform: scale(1.1); }
 
-        /* Style for the new refresh icon */
         .refresh-icon {
             width: 22px;
             height: 22px;
@@ -314,7 +352,6 @@
             filter: none;
         }
 
-        /* Custom switch */
         .mode-switch-wrapper {
             display: flex;
             align-items: center;
@@ -488,7 +525,12 @@
             <div id="date-display">Loading...</div>
         </div>
 
-        <div class="prayer-bar" id="prayers-container"></div>
+        <!-- NEW WRAPPER FOR SCROLL ARROWS -->
+        <div class="prayer-bar-wrapper">
+            <button class="scroll-arrow left" id="scroll-left" onclick="scrollPrayers(-1)">❮</button>
+            <div class="prayer-bar" id="prayers-container"></div>
+            <button class="scroll-arrow right" id="scroll-right" onclick="scrollPrayers(1)">❯</button>
+        </div>
 
         <div class="controls-row">
             <div class="inputs-row">
@@ -934,6 +976,8 @@
                 `;
                 container.appendChild(div);
             });
+            // NEW: Check overflow after rendering
+            setTimeout(checkOverflow, 100);
         }
 
         function renderStaticText() {
@@ -1016,6 +1060,36 @@
             updateLoc();
         }
 
+        // --- NEW: SCROLL ARROW LOGIC ---
+        function checkOverflow() {
+            const container = document.getElementById('prayers-container');
+            const leftArrow = document.getElementById('scroll-left');
+            const rightArrow = document.getElementById('scroll-right');
+            if (!container || !leftArrow || !rightArrow) return;
+
+            const isOverflowing = container.scrollWidth > container.clientWidth;
+
+            if (isOverflowing) {
+                leftArrow.style.display = 'flex';
+                rightArrow.style.display = 'flex';
+                
+                // Show/hide based on scroll position
+                leftArrow.classList.toggle('visible', container.scrollLeft > 0);
+                // -1 for rounding issues
+                rightArrow.classList.toggle('visible', container.scrollLeft < (container.scrollWidth - container.clientWidth - 1));
+            } else {
+                leftArrow.style.display = 'none';
+                rightArrow.style.display = 'none';
+            }
+        }
+
+        function scrollPrayers(direction) {
+            const container = document.getElementById('prayers-container');
+            if (!container) return;
+            const scrollAmount = container.clientWidth * 0.5; 
+            container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
         // --- INIT ---
         window.onload = () => {
             try {
@@ -1062,6 +1136,11 @@
                 if (toggle) {
                     toggle.addEventListener('change', (e) => setMode(e.target.checked ? 'dark' : 'light'));
                 }
+
+                // NEW: Attach scroll listeners for arrows
+                window.addEventListener('resize', checkOverflow);
+                document.getElementById('prayers-container').addEventListener('scroll', checkOverflow);
+
             } catch (e) {
                 console.error("Init Error", e);
                 document.getElementById('date-display').innerText = "Init Failed";
